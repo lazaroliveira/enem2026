@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Consulta de notas de corte do ENEM</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600&family=Pixelify+Sans:wght@500;700&family=Cinzel:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="em-inicio">
+
+  <div class="decor" id="decor" aria-hidden="true"></div>
+
+  <!-- ====== TELA INICIAL: escolha do perfil ====== -->
+  <section class="inicio" id="tela-inicial" aria-labelledby="titulo-inicio">
+    <div class="container">
+      <h1 id="titulo-inicio" class="inicio__titulo">Quem vai consultar?</h1>
+      <p class="inicio__texto">Escolha seu perfil para ver o site com as suas cores e os cursos que você quer.</p>
+      <ul class="perfis">
+        <li>
+          <button type="button" class="perfil perfil--lazaro" data-perfil="lazaro">
+            <span class="perfil__emojis" aria-hidden="true">☁️🐶🌱</span>
+            <span class="perfil__nome">Lázaro</span>
+            <span class="perfil__cursos">Direito, Ciência da Computação, Sistemas de Informação</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="perfil perfil--elizabete" data-perfil="elizabete">
+            <span class="perfil__emojis" aria-hidden="true">🪲🕸️🔔</span>
+            <span class="perfil__nome">Elizabete</span>
+            <span class="perfil__cursos">Ciência da Computação, Sistemas de Informação</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="perfil perfil--thayna" data-perfil="thayna">
+            <span class="perfil__emojis" aria-hidden="true">🌼🩺📜</span>
+            <span class="perfil__nome">Thayná</span>
+            <span class="perfil__cursos">Medicina, Biomedicina, História</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="perfil perfil--vitoria" data-perfil="vitoria">
+            <span class="perfil__emojis" aria-hidden="true">🐱🧠🌙</span>
+            <span class="perfil__nome">Vitória</span>
+            <span class="perfil__cursos">Psicologia</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="perfil perfil--diego" data-perfil="diego">
+            <span class="perfil__emojis" aria-hidden="true">🐶🦴☕</span>
+            <span class="perfil__nome">Diego</span>
+            <span class="perfil__cursos">Enfermagem</span>
+          </button>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <header class="topo">
+    <div class="container topo__conteudo">
+      <button type="button" id="btn-trocar" class="botao botao--secundario botao--topo">Trocar de pessoa</button>
+      <h1 class="topo__titulo">Dá pra passar, <span id="topo-nome"></span>?</h1>
+      <p class="topo__texto">Digite suas notas do ENEM e veja, curso por curso, se a sua média ponderada alcança a nota de corte.</p>
+      <ul id="topo-interesses" class="chips" aria-label="Cursos de interesse"></ul>
+      <div class="topo__enfeite" id="topo-enfeite" aria-hidden="true"></div>
+    </div>
+  </header>
+
+  <main class="container layout">
+
+    <!-- ====== COLUNA ESQUERDA: NOTAS ====== -->
+    <aside class="painel painel--notas" aria-labelledby="titulo-notas">
+      <h2 id="titulo-notas" class="painel__titulo">Suas notas</h2>
+
+      <form id="form-notas" class="notas" novalidate>
+        <div class="campo-nota">
+          <label for="nota-linguagens">Linguagens e Códigos</label>
+          <input type="number" id="nota-linguagens" name="linguagens" min="0" max="1000" step="0.1" inputmode="decimal" placeholder="0">
+        </div>
+
+        <div class="campo-nota">
+          <label for="nota-humanas">Ciências Humanas</label>
+          <input type="number" id="nota-humanas" name="humanas" min="0" max="1000" step="0.1" inputmode="decimal" placeholder="0">
+        </div>
+
+        <div class="campo-nota">
+          <label for="nota-natureza">Ciências da Natureza</label>
+          <input type="number" id="nota-natureza" name="natureza" min="0" max="1000" step="0.1" inputmode="decimal" placeholder="0">
+        </div>
+
+        <div class="campo-nota">
+          <label for="nota-matematica">Matemática</label>
+          <input type="number" id="nota-matematica" name="matematica" min="0" max="1000" step="0.1" inputmode="decimal" placeholder="0">
+        </div>
+
+        <div class="campo-nota">
+          <label for="nota-redacao">Redação</label>
+          <input type="number" id="nota-redacao" name="redacao" min="0" max="1000" step="20" inputmode="numeric" placeholder="0">
+        </div>
+
+        <div class="media-simples" aria-live="polite">
+          <span>Média simples</span>
+          <strong id="media-simples">—</strong>
+        </div>
+
+        <div class="acoes">
+          <button type="submit" class="botao botao--principal">Calcular</button>
+          <button type="reset" class="botao botao--secundario">Limpar</button>
+        </div>
+      </form>
+    </aside>
+
+    <!-- ====== COLUNA DIREITA: FILTROS + RESULTADOS ====== -->
+    <section class="resultados" aria-labelledby="titulo-resultados">
+
+      <div class="painel painel--filtros">
+        <h2 id="titulo-resultados" class="painel__titulo">Filtrar cursos</h2>
+
+        <div class="filtros">
+          <div class="filtro filtro--busca">
+            <label for="filtro-busca">Buscar</label>
+            <input type="search" id="filtro-busca" placeholder="Nome do curso ou da universidade">
+          </div>
+
+          <div class="filtro">
+            <label for="filtro-universidade">Universidade</label>
+            <select id="filtro-universidade">
+              <option value="">Todas</option>
+              <!-- preencher com JS -->
+            </select>
+          </div>
+
+          <div class="filtro">
+            <label for="filtro-curso">Curso</label>
+            <select id="filtro-curso">
+              <option value="">Todos</option>
+              <!-- preencher com JS -->
+            </select>
+          </div>
+
+          <div class="filtro">
+            <label for="filtro-status">Situação (na modalidade do card)</label>
+            <select id="filtro-status">
+              <option value="">Todas</option>
+              <option value="aprovado">Você passa</option>
+              <option value="quase">Quase lá</option>
+              <option value="abaixo">Abaixo do corte</option>
+            </select>
+          </div>
+
+          <div class="filtro">
+            <label for="filtro-ano">Ano do corte</label>
+            <select id="filtro-ano">
+              <option value="2026" selected>2026</option>
+              <option value="2025">2025</option>
+              <option value="2024">2024</option>
+            </select>
+          </div>
+
+          <div class="filtro">
+            <label for="filtro-etapa">Etapa do corte</label>
+            <select id="filtro-etapa">
+              <option value="regular" selected>Chamada regular</option>
+              <option value="rem1">1º remanejamento</option>
+              <option value="rem2">2º remanejamento</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="resumo" aria-live="polite">
+        <p><strong id="total-resultados">3</strong> <span id="total-rotulo">cursos encontrados</span></p>
+        <p class="resumo__legenda">
+          <span class="selo selo--aprovado">Você passa</span>
+          <span class="selo selo--quase">Quase lá</span>
+          <span class="selo selo--abaixo">Abaixo do corte</span>
+        </p>
+      </div>
+
+      <!-- Lista de cursos. Os 3 cards abaixo são exemplos visuais: o JS pode substituí-los. -->
+      <ul id="lista-cursos" class="lista-cursos">
+
+        <li class="curso curso--aprovado">
+          <div class="curso__cabecalho">
+            <div>
+              <h3 class="curso__nome">Medicina</h3>
+              <p class="curso__instituicao">Universidade Exemplo A · Recife, PE · Ampla concorrência</p>
+            </div>
+            <span class="selo selo--aprovado">Você passa</span>
+          </div>
+
+          <ul class="pesos" aria-label="Pesos das áreas">
+            <li>Ling. <b>2</b></li>
+            <li>Hum. <b>1</b></li>
+            <li>Nat. <b>3</b></li>
+            <li>Mat. <b>3</b></li>
+            <li>Red. <b>2</b></li>
+          </ul>
+
+          <div class="curso__numeros">
+            <div>
+              <span class="rotulo">Sua média</span>
+              <strong class="numero">812,40</strong>
+            </div>
+            <div>
+              <span class="rotulo">Nota de corte</span>
+              <strong class="numero numero--corte">790,10</strong>
+            </div>
+            <div>
+              <span class="rotulo">Diferença</span>
+              <strong class="numero numero--diferenca">+22,30</strong>
+            </div>
+          </div>
+
+          <div class="barra" role="img" aria-label="Sua média está acima da nota de corte">
+            <div class="barra__preenchimento" style="width: 81%"></div>
+            <div class="barra__corte" style="left: 79%"></div>
+          </div>
+
+          <div class="historico__rolagem">
+            <table class="historico">
+              <caption>Notas de corte por ano (✓ sua média alcança, ✗ não alcança)</caption>
+              <thead>
+                <tr><th scope="col">Ano</th><th scope="col">Chamada regular</th><th scope="col">1º remanej.</th><th scope="col">2º remanej.</th></tr>
+              </thead>
+              <tbody>
+              <tr><th scope="row">2026</th><td class="passa ref">790,10</td><td class="passa">784,00</td><td class="passa">775,20</td></tr>
+              <tr><th scope="row">2025</th><td class="nao">815,00</td><td class="passa">788,30</td><td class="passa">779,90</td></tr>
+              <tr><th scope="row">2024</th><td class="passa">781,20</td><td class="passa">770,50</td><td class="passa">762,00</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </li>
+
+        <li class="curso curso--quase">
+          <div class="curso__cabecalho">
+            <div>
+              <h3 class="curso__nome">Engenharia Civil</h3>
+              <p class="curso__instituicao">Universidade Exemplo B · Petrolina, PE · Ampla concorrência</p>
+            </div>
+            <span class="selo selo--quase">Quase lá</span>
+          </div>
+
+          <ul class="pesos" aria-label="Pesos das áreas">
+            <li>Ling. <b>1</b></li>
+            <li>Hum. <b>1</b></li>
+            <li>Nat. <b>2</b></li>
+            <li>Mat. <b>4</b></li>
+            <li>Red. <b>2</b></li>
+          </ul>
+
+          <div class="curso__numeros">
+            <div>
+              <span class="rotulo">Sua média</span>
+              <strong class="numero">701,00</strong>
+            </div>
+            <div>
+              <span class="rotulo">Nota de corte</span>
+              <strong class="numero numero--corte">712,50</strong>
+            </div>
+            <div>
+              <span class="rotulo">Diferença</span>
+              <strong class="numero numero--diferenca">−11,50</strong>
+            </div>
+          </div>
+
+          <div class="barra" role="img" aria-label="Sua média está um pouco abaixo da nota de corte">
+            <div class="barra__preenchimento" style="width: 70%"></div>
+            <div class="barra__corte" style="left: 71%"></div>
+          </div>
+
+          <div class="historico__rolagem">
+            <table class="historico">
+              <caption>Notas de corte por ano (✓ sua média alcança, ✗ não alcança)</caption>
+              <thead>
+                <tr><th scope="col">Ano</th><th scope="col">Chamada regular</th><th scope="col">1º remanej.</th><th scope="col">2º remanej.</th></tr>
+              </thead>
+              <tbody>
+              <tr><th scope="row">2026</th><td class="nao ref">712,50</td><td class="nao">706,00</td><td class="passa">698,40</td></tr>
+              <tr><th scope="row">2025</th><td class="nao">705,30</td><td class="passa">699,10</td><td class="passa">693,00</td></tr>
+              <tr><th scope="row">2024</th><td class="passa">698,00</td><td class="passa">690,20</td><td class="passa">684,50</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </li>
+
+        <li class="curso curso--abaixo">
+          <div class="curso__cabecalho">
+            <div>
+              <h3 class="curso__nome">Direito</h3>
+              <p class="curso__instituicao">Universidade Exemplo C · Salvador, BA · Escola pública + baixa renda</p>
+            </div>
+            <span class="selo selo--abaixo">Abaixo do corte</span>
+          </div>
+
+          <ul class="pesos" aria-label="Pesos das áreas">
+            <li>Ling. <b>3</b></li>
+            <li>Hum. <b>3</b></li>
+            <li>Nat. <b>1</b></li>
+            <li>Mat. <b>1</b></li>
+            <li>Red. <b>3</b></li>
+          </ul>
+
+          <div class="curso__numeros">
+            <div>
+              <span class="rotulo">Sua média</span>
+              <strong class="numero">640,20</strong>
+            </div>
+            <div>
+              <span class="rotulo">Nota de corte</span>
+              <strong class="numero numero--corte">735,80</strong>
+            </div>
+            <div>
+              <span class="rotulo">Diferença</span>
+              <strong class="numero numero--diferenca">−95,60</strong>
+            </div>
+          </div>
+
+          <div class="barra" role="img" aria-label="Sua média está bem abaixo da nota de corte">
+            <div class="barra__preenchimento" style="width: 64%"></div>
+            <div class="barra__corte" style="left: 73%"></div>
+          </div>
+
+          <div class="historico__rolagem">
+            <table class="historico">
+              <caption>Notas de corte por ano (✓ sua média alcança, ✗ não alcança)</caption>
+              <thead>
+                <tr><th scope="col">Ano</th><th scope="col">Chamada regular</th><th scope="col">1º remanej.</th><th scope="col">2º remanej.</th></tr>
+              </thead>
+              <tbody>
+              <tr><th scope="row">2026</th><td class="nao ref">735,80</td><td class="nao">728,00</td><td class="nao">719,60</td></tr>
+              <tr><th scope="row">2025</th><td class="nao">741,00</td><td class="nao">733,50</td><td class="sem-dado">—</td></tr>
+              <tr><th scope="row">2024</th><td class="nao">728,40</td><td class="nao">720,00</td><td class="nao">713,20</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </li>
+
+      </ul>
+
+      <!-- Mostrar quando nenhum curso bater com os filtros (remova o atributo hidden pelo JS) -->
+      <div id="vazio" class="vazio" hidden>
+        <p><strong>Nenhum curso encontrado.</strong></p>
+        <p>Tente remover algum filtro ou buscar por outro nome.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="rodape">
+    <div class="container">
+      <p>As notas de corte são de edições anteriores e servem apenas como referência. Confira sempre o edital oficial.</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

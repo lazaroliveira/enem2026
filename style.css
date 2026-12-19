@@ -1,0 +1,734 @@
+/* =========================================================
+   Consulta de notas de corte do ENEM
+   Inspiração visual: cartão-resposta (papel azulado, tinta escura,
+   marca-texto amarelo nos campos de nota).
+   ========================================================= */
+
+:root {
+  /* cores */
+  --papel: #e8edf4;
+  --folha: #ffffff;
+  --tinta: #14213d;
+  --tinta-suave: #4a5775;
+  --linha: #c9d2e0;
+  --marca-texto: #ffd84d;
+
+  --aprovado: #17744b;
+  --aprovado-fundo: #dff3e8;
+  --quase: #8a5a00;
+  --quase-fundo: #fff0c9;
+  --abaixo: #b3312b;
+  --abaixo-fundo: #fbe1df;
+
+  /* tipografia */
+  --fonte-titulo: "Bricolage Grotesque", system-ui, sans-serif;
+  --fonte-texto: "Figtree", system-ui, sans-serif;
+
+  /* medidas */
+  --raio: 6px;
+  --espaco: 1.5rem;
+
+  /* variáveis que os temas sobrescrevem */
+  --topo-bg: var(--tinta);
+  --topo-texto: #ffffff;
+  --topo-suave: #c9d2e8;
+  --botao-bg: var(--tinta);
+  --botao-texto: #ffffff;
+  --campo-texto: var(--tinta);
+  --campo-borda: var(--tinta);
+  --ok-texto: var(--aprovado);
+  --quase-texto: var(--quase);
+  --erro-texto: var(--abaixo);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--papel);
+  color: var(--tinta);
+  font-family: var(--fonte-texto);
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+h1, h2, h3 {
+  font-family: var(--fonte-titulo);
+  line-height: 1.1;
+  margin: 0;
+}
+
+p { margin: 0; }
+ul { margin: 0; padding: 0; list-style: none; }
+
+.container {
+  width: min(1120px, 100% - 2rem);
+  margin-inline: auto;
+}
+
+/* ---------- Topo ---------- */
+
+.topo {
+  position: relative;
+  overflow: hidden;
+  background: var(--topo-bg);
+  color: var(--topo-texto);
+  padding: 3rem 0 3.5rem;
+}
+
+.topo__titulo {
+  font-size: clamp(2.6rem, 8vw, 5rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.topo__texto {
+  margin-top: 1rem;
+  max-width: 52ch;
+  font-size: 1.1rem;
+  color: var(--topo-suave);
+}
+
+/* ---------- Layout principal ---------- */
+
+.layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--espaco);
+  margin-top: -1.75rem; /* sobe sobre o topo */
+  padding-bottom: 3rem;
+}
+
+@media (min-width: 900px) {
+  .layout {
+    grid-template-columns: 320px 1fr;
+    align-items: start;
+  }
+
+  .painel--notas {
+    position: sticky;
+    top: 1rem;
+  }
+}
+
+/* ---------- Painéis ---------- */
+
+.painel {
+  background: var(--folha);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  padding: var(--espaco);
+}
+
+.painel__titulo {
+  font-size: 1.35rem;
+  font-weight: 700;
+  margin-bottom: 1.25rem;
+}
+
+/* ---------- Campos de nota (estilo cartão-resposta) ---------- */
+
+.notas {
+  display: grid;
+  gap: 1rem;
+}
+
+.campo-nota {
+  display: grid;
+  grid-template-columns: 1fr 110px;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.campo-nota label {
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.campo-nota input {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  font: 700 1.25rem var(--fonte-titulo);
+  text-align: right;
+  color: var(--campo-texto);
+  background: var(--marca-texto);
+  border: 2px solid var(--campo-borda);
+  border-radius: var(--raio);
+}
+
+.campo-nota input::placeholder {
+  color: rgba(20, 33, 61, 0.35);
+}
+
+.media-simples {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-top: 1rem;
+  border-top: 2px dashed var(--linha);
+  color: var(--tinta-suave);
+}
+
+.media-simples strong {
+  font: 700 1.5rem var(--fonte-titulo);
+  color: var(--tinta);
+}
+
+/* ---------- Botões ---------- */
+
+.acoes {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.botao {
+  font: 600 1rem var(--fonte-texto);
+  padding: 0.75rem 1.25rem;
+  border-radius: var(--raio);
+  border: 2px solid var(--tinta);
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.botao--principal {
+  flex: 1;
+  background: var(--botao-bg);
+  color: var(--botao-texto);
+}
+
+.botao--principal:hover {
+  filter: brightness(1.12);
+}
+
+.botao--secundario {
+  background: transparent;
+  color: var(--tinta);
+}
+
+.botao--secundario:hover {
+  background: var(--papel);
+}
+
+/* ---------- Filtros ---------- */
+
+.filtros {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+}
+
+.filtro--busca {
+  grid-column: 1 / -1;
+}
+
+.filtro {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.filtro label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--tinta-suave);
+}
+
+.filtro input,
+.filtro select {
+  width: 100%;
+  padding: 0.65rem 0.75rem;
+  font: 500 1rem var(--fonte-texto);
+  color: var(--tinta);
+  background: var(--folha);
+  border: 1.5px solid var(--linha);
+  border-radius: var(--raio);
+}
+
+.filtro input:hover,
+.filtro select:hover {
+  border-color: var(--tinta-suave);
+}
+
+/* ---------- Foco visível ---------- */
+
+input:focus-visible,
+select:focus-visible,
+button:focus-visible {
+  outline: 3px solid var(--tinta);
+  outline-offset: 2px;
+}
+
+/* ---------- Resumo ---------- */
+
+.resultados {
+  display: grid;
+  gap: var(--espaco);
+}
+
+.resumo {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.resumo__legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* ---------- Selos de situação ---------- */
+
+.selo {
+  display: inline-block;
+  padding: 0.25rem 0.7rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.selo--aprovado { background: var(--aprovado-fundo); color: var(--aprovado); }
+.selo--quase    { background: var(--quase-fundo);    color: var(--quase); }
+.selo--abaixo   { background: var(--abaixo-fundo);   color: var(--abaixo); }
+
+/* ---------- Cards de curso ---------- */
+
+.lista-cursos {
+  display: grid;
+  gap: 1rem;
+}
+
+.curso {
+  display: grid;
+  gap: 1rem;
+  padding: var(--espaco);
+  background: var(--folha);
+  border: 1px solid var(--linha);
+  border-left: 8px solid var(--linha);
+  border-radius: var(--raio);
+}
+
+.curso--aprovado { border-left-color: var(--aprovado); }
+.curso--quase    { border-left-color: #d99a00; }
+.curso--abaixo   { border-left-color: var(--abaixo); }
+
+.curso__cabecalho {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.curso__nome {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.curso__instituicao {
+  margin-top: 0.25rem;
+  color: var(--tinta-suave);
+  font-size: 0.95rem;
+}
+
+/* pesos */
+
+.pesos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.pesos li {
+  padding: 0.15rem 0.6rem;
+  font-size: 0.85rem;
+  color: var(--tinta-suave);
+  background: var(--papel);
+  border-radius: 4px;
+}
+
+.pesos b {
+  color: var(--tinta);
+}
+
+/* números */
+
+.curso__numeros {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+
+.rotulo {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--tinta-suave);
+}
+
+.numero {
+  font: 700 1.75rem var(--fonte-titulo);
+  letter-spacing: -0.02em;
+}
+
+.curso--aprovado .numero--diferenca { color: var(--ok-texto); }
+.curso--quase    .numero--diferenca { color: var(--quase-texto); }
+.curso--abaixo   .numero--diferenca { color: var(--erro-texto); }
+
+/* barra: sua média x nota de corte */
+
+.barra {
+  position: relative;
+  height: 10px;
+  background: var(--papel);
+  border-radius: 999px;
+}
+
+.barra__preenchimento {
+  height: 100%;
+  background: var(--tinta);
+  border-radius: 999px;
+}
+
+.barra__corte {
+  position: absolute;
+  top: -5px;
+  width: 3px;
+  height: 20px;
+  background: var(--abaixo);
+  border-radius: 2px;
+}
+
+/* ---------- Estado vazio ---------- */
+
+.vazio {
+  padding: 2.5rem var(--espaco);
+  text-align: center;
+  color: var(--tinta-suave);
+  background: var(--folha);
+  border: 2px dashed var(--linha);
+  border-radius: var(--raio);
+}
+
+.vazio[hidden] {
+  display: none;
+}
+
+/* ---------- Rodapé ---------- */
+
+.rodape {
+  padding: 1.5rem 0 2.5rem;
+  font-size: 0.9rem;
+  color: var(--tinta-suave);
+  border-top: 1px solid var(--linha);
+}
+
+/* ---------- Telas pequenas ---------- */
+
+@media (max-width: 520px) {
+  .campo-nota {
+    grid-template-columns: 1fr 96px;
+  }
+
+  .curso__cabecalho {
+    flex-direction: column;
+  }
+
+  .numero {
+    font-size: 1.3rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+
+
+/* =========================================================
+   TELA INICIAL, TEMAS E ENFEITES
+   ========================================================= */
+
+body.em-inicio .topo,
+body.em-inicio .layout,
+body.em-inicio .rodape { display: none; }
+
+body:not(.em-inicio) .inicio { display: none; }
+body.em-inicio .decor { display: none; }
+
+.topo, .layout, .rodape { position: relative; z-index: 1; }
+
+/* ---------- escolha de perfil ---------- */
+
+.inicio { padding: 4rem 0; }
+
+.inicio__titulo {
+  font-size: clamp(2.4rem, 8vw, 4.5rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.inicio__texto {
+  margin: 1rem 0 2.5rem;
+  max-width: 48ch;
+  font-size: 1.1rem;
+  color: var(--tinta-suave);
+}
+
+.perfis {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+}
+
+.perfil {
+  width: 100%;
+  min-height: 230px;
+  display: grid;
+  align-content: space-between;
+  gap: 0.75rem;
+  padding: 1.25rem;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  background: var(--c);
+  color: var(--c-texto);
+  border: 2px solid var(--c-texto);
+  border-radius: var(--raio);
+  box-shadow: 5px 5px 0 var(--c-texto);
+  transition: box-shadow 0.15s, transform 0.15s;
+}
+
+.perfil:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 7px 7px 0 var(--c-texto);
+}
+
+.perfil__emojis { font-size: 2.2rem; letter-spacing: 0.15em; }
+.perfil__nome   { font: 800 2rem var(--fonte-titulo); letter-spacing: -0.02em; }
+.perfil__cursos { font-size: 0.95rem; font-weight: 500; }
+
+.perfil--lazaro    { --c: #8fcdf0; --c-texto: #1d3a5f; }
+.perfil--elizabete { --c: #16224a; --c-texto: #e4eaff; }
+.perfil--thayna    { --c: #ffd23f; --c-texto: #3d3000; }
+.perfil--vitoria   { --c: #c9a7f2; --c-texto: #2e1550; }
+.perfil--diego     { --c: #4a2f20; --c-texto: #fff3e6; }
+
+/* ---------- topo: botão, chips e enfeite dos cursos ---------- */
+
+.botao--topo {
+  margin-bottom: 1.5rem;
+  padding: 0.4rem 0.9rem;
+  font-size: 0.9rem;
+  color: var(--topo-texto);
+  border-color: var(--topo-texto);
+}
+
+.botao--topo:hover { background: rgba(255, 255, 255, 0.15); }
+
+.topo__conteudo { position: relative; }
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+}
+
+.chips li {
+  padding: 0.2rem 0.8rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+}
+
+.topo__enfeite {
+  position: absolute;
+  right: 0;
+  bottom: -0.5rem;
+  display: flex;
+  gap: 0.75rem;
+  font-size: clamp(2.5rem, 7vw, 4.5rem);
+  line-height: 1;
+}
+
+@media (max-width: 700px) {
+  .topo__enfeite { display: none; }
+}
+
+/* ---------- enfeites espalhados pelas margens ---------- */
+
+.decor {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.decor span {
+  position: absolute;
+  line-height: 1;
+  opacity: 0.55;
+}
+
+/* ---------- temas ---------- */
+
+/* Lázaro: azul bebê, pixel art, fazendinha e nuvens */
+body[data-tema="lazaro"] {
+  --papel: #e3f3fc; --folha: #ffffff; --tinta: #1d3a5f; --tinta-suave: #4f7399;
+  --linha: #b5d9ef; --marca-texto: #d6f0ff;
+  --topo-bg: #8fcdf0; --topo-texto: #1d3a5f; --topo-suave: #2f5683;
+  --botao-bg: #3b86c4;
+  --fonte-titulo: "Pixelify Sans", system-ui, sans-serif;
+  --raio: 0;
+}
+body[data-tema="lazaro"] .painel,
+body[data-tema="lazaro"] .curso { border: 2px solid var(--tinta); box-shadow: 4px 4px 0 var(--linha); }
+body[data-tema="lazaro"] .curso { border-left-width: 8px; }
+
+/* Elizabete: azul escuro, cavernas e fios de seda */
+body[data-tema="elizabete"] {
+  --papel: #0b1226; --folha: #131d3b; --tinta: #e4eaff; --tinta-suave: #9aa9d6;
+  --linha: #27386b; --marca-texto: #8fb4ff;
+  --topo-bg: #060b1b; --topo-texto: #e4eaff; --topo-suave: #9aa9d6;
+  --botao-bg: #e4eaff; --botao-texto: #0b1226;
+  --ok-texto: #6fe0a6; --quase-texto: #ffd166; --erro-texto: #ff8f88;
+  --campo-texto: #0b1226; --campo-borda: #e4eaff;
+  --fonte-titulo: "Cinzel", Georgia, serif;
+  --raio: 2px;
+}
+body[data-tema="elizabete"] .painel,
+body[data-tema="elizabete"] .curso { box-shadow: 0 0 28px rgba(143, 180, 255, 0.12); }
+body[data-tema="elizabete"] .topo__titulo,
+body[data-tema="elizabete"] .numero { letter-spacing: 0; }
+
+/* Thayná: amarelo e flores */
+body[data-tema="thayna"] {
+  --papel: #fff6cf; --folha: #fffef7; --tinta: #4a3a00; --tinta-suave: #7d6a1c;
+  --linha: #ecdc8d; --marca-texto: #ffd84d;
+  --topo-bg: #ffd23f; --topo-texto: #3d3000; --topo-suave: #5e4c06;
+  --botao-bg: #3d3000; --botao-texto: #fff3b0;
+  --raio: 20px;
+}
+
+/* Vitória: roxo e gatos */
+body[data-tema="vitoria"] {
+  --papel: #efe6fa; --folha: #ffffff; --tinta: #3b1f66; --tinta-suave: #7357a3;
+  --linha: #d4c3ee; --marca-texto: #e3c6ff;
+  --topo-bg: #5b2d9e; --topo-texto: #ffffff; --topo-suave: #e1d0ff;
+  --botao-bg: #5b2d9e;
+  --raio: 16px;
+}
+
+/* Diego: café e cachorros */
+body[data-tema="diego"] {
+  --papel: #efe3d6; --folha: #fffaf5; --tinta: #3e2a1e; --tinta-suave: #7a5b47;
+  --linha: #d9c3ae; --marca-texto: #e8c9a0;
+  --topo-bg: #4a2f20; --topo-texto: #ffffff; --topo-suave: #e8d3bf;
+  --botao-bg: #4a2f20;
+  --raio: 10px;
+}
+
+
+/* =========================================================
+   HISTÓRICO DE NOTAS DE CORTE (ano x etapa)
+   ========================================================= */
+
+.selo--semdado {
+  background: var(--papel);
+  color: var(--tinta-suave);
+  border: 1px solid var(--linha);
+}
+
+.historico__rolagem { overflow-x: auto; }
+
+.historico {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.historico caption {
+  padding-bottom: 0.4rem;
+  text-align: left;
+  font-weight: 600;
+  color: var(--tinta-suave);
+}
+
+.historico th,
+.historico td {
+  padding: 0.35rem 0.6rem;
+  text-align: right;
+  border-top: 1px solid var(--linha);
+  white-space: nowrap;
+}
+
+.historico thead th {
+  border-top: 0;
+  font-weight: 600;
+  color: var(--tinta-suave);
+}
+
+.historico th:first-child { text-align: left; }
+.historico tbody th { font-weight: 600; }
+
+.historico td.passa { color: var(--ok-texto); }
+.historico td.passa::after { content: " ✓"; }
+.historico td.nao { color: var(--erro-texto); }
+.historico td.nao::after { content: " ✗"; }
+.historico td.sem-dado { color: var(--tinta-suave); }
+
+/* o corte usado na comparação (ano + etapa escolhidos nos filtros) */
+.historico td.ref {
+  font-weight: 800;
+  background: var(--marca-texto);
+  color: var(--campo-texto);
+}
+
+
+/* cards sem corte ou sem notas preenchidas */
+.curso--semdado { border-left-color: var(--linha); }
+.curso--semdado .numero--diferenca { color: var(--tinta-suave); }
+
+
+/* =========================================================
+   MODALIDADE DENTRO DO CARD
+   ========================================================= */
+
+.modalidades {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.modalidade {
+  padding: 0.4rem 0.85rem;
+  font: 600 0.9rem var(--fonte-texto);
+  color: var(--tinta);
+  background: transparent;
+  border: 1.5px solid var(--linha);
+  border-radius: calc(var(--raio) * 3);
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.modalidade:hover { border-color: var(--tinta-suave); }
+
+.modalidade--ativa {
+  color: var(--botao-texto);
+  background: var(--botao-bg);
+  border-color: var(--botao-bg);
+}
+
+.curso__obs {
+  font-size: 0.85rem;
+  color: var(--tinta-suave);
+}
